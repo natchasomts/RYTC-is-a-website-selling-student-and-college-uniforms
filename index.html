@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ร้านเครื่องแต่งกายนักเรียน - ระบบสั่งซื้อ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div id="app" style="min-height: 100vh;">
+        <header style="text-align:center;padding:16px;background:#164E63;color:#fff;font-size:20px;position:relative;">
+            ร้านเครื่องแต่งกายนักเรียน RYTC - ระบบสั่งซื้อ
+            <button id="logoutBtn" 
+                    style="position:absolute;top:16px;right:16px;padding:6px 10px;font-size:14px;background:#c0392b;cursor:pointer; border: none; color: white; border-radius: 5px;">ออกจากระบบ</button>
+        </header>
+
+        <div id="login" class="center-card">
+        
+            <div class="header-logo-container" style="text-align: center; padding: 20px 0;">
+                <img src="https://i.postimg.cc/GmY41v6N/lllll.webp" alt="ตราวิทยาลัยเทคนิคระยอง" style="width: 350px; height: 100px; object-fit: contain; margin-bottom: 5px;">
+                <div style="font-size: 18px; font-weight: bold; color: #164E63;">วิทยาลัยเทคนิคระยอง</div>
+            </div>
+            <h2>เข้าสู่ระบบ</h2>
+            <input id="loginInput" placeholder="กรอกรหัสนักศึกษา (ตัวเลขเท่านั้น)" style="width: 90%; padding: 10px; margin-bottom: 10px; border: 1px solid #ccc; box-sizing: border-box;"/>
+            <button id="loginBtn" style="cursor:pointer; padding: 10px 20px; background: #3498db; color: white; border: none; border-radius: 5px; width: 90%;">เข้าสู่ระบบด้วยรหัสนักศึกษา</button>
+            <div style="margin:8px 0">หรือ</div>
+            <button id="guestBtn" style="cursor:pointer; padding: 10px 20px; background: #95a5a6; color: white; border: none; border-radius: 5px; width: 90%;">สำหรับไม่ใช่นักศึกษา (ดูอย่างเดียว)</button>
+            <p id="loginMsg" class="muted"></p>
+        </div>
+
+        <div id="home" class="hidden container">
+            <div style="display:flex;gap:12px;align-items:center;margin-bottom:50px;">
+                <div style="flex:1">
+                    <input id="searchInput" placeholder="ค้นหาสินค้า: พิมพ์ชื่อสินค้าแล้วกดค้นหา" style="width: 100%; padding: 8px; border: 1px solid #ccc; box-sizing: border-box;"/>
+                </div>
+                <button id="searchBtn" style="cursor:pointer; padding: 8px 15px; background: #3498db; color: white; border: none; border-radius: 5px;">ค้นหา</button>
+                <button id="openCartBtn" style="cursor:pointer; padding: 8px 15px; background: #e67e22; color: white; border: none; border-radius: 5px;">ดูตะกร้า (<span id="cartCount">0</span>)</button>
+            </div>
+
+            <h3>หมวดหมู่</h3>
+            <table id="catTable" class="table">
+                <thead><tr><th>หมวด</th><th>คำอธิบาย</th></tr></thead>
+                <tbody>
+                    <tr data-cat="เสื้อช็อป" style="cursor:pointer;"><td>เสื้อช็อป</td><td>เสื้อช็อปฝึกงาน / ทำงาน</td></tr>
+                    <tr data-cat="เครื่องแต่งกาย" style="cursor:pointer;"><td>เครื่องแต่งกาย</td><td>เข็มขัด เนคไท กระดุม อื่นๆ</td></tr>
+                    <tr data-cat="รองเท้า" style="cursor:pointer;"><td>รองเท้า</td><td>รองเท้าคัทชู รองเท้าเซฟตี้ รองเท้า ผ้าใบ</td></tr>
+                    <tr data-cat="กระโปรง" style="cursor:pointer;"><td>กระโปรง</td><td>กระโปรงจีบ / กระโปรงพลีท</td></tr>
+                    <tr data-cat="เสื้อนักเรียน" style="cursor:pointer;"><td>เสื้อนักเรียน</td><td>เสื้อชาย หญิง กางเกง</td></tr>
+                    <tr data-cat="ลูกเสือ" style="cursor:pointer;"><td>ลูกเสือ - เนตรนารี</td><td>ชุดและอุปกรณ์ลูกเสือ</td></tr>
+                </tbody>
+            </table>
+
+            <div id="resultsWrap" class="hidden" style="margin-top:20px;">
+                <h3>ผลการค้นหา</h3>
+                <table id="resultsTable" class="table">
+                    <thead><tr><th>รูป</th><th>ชื่อสินค้า</th><th>ราคา</th><th>สถานะ</th><th>การจัดการ</th></tr></thead>
+                    <tbody style="cursor:pointer;">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div id="detail" class="hidden container">
+            <button id="backToHome" style="margin-bottom:10px;cursor:pointer; padding: 8px 15px; border: none; border-radius: 5px; background: #bdc3c7;">&larr; กลับหน้าหลัก</button>
+            <div style="display:flex;gap:20px;">
+                        <div style="display:flex; flex-direction:column; gap:10px;">
+                <img id="detailImg" src="" alt="Product Image" style="object-fit:cover; width: 250px; height: 250px; border: 1px solid #ccc;"> 
+                                <img id="detailImg2" src="" alt="Product Image 2" class="hidden" style="object-fit:cover; width: 250px; height: 250px; border: 1px solid #ccc;">
+                        </div>
+                <div style="flex:1;">
+                    <h3 id="detailName">ชื่อสินค้า</h3>
+                    <p id="detailPrice">ราคา: N/A</p>
+                    <p id="detailStatus">สถานะ: N/A</p>
+                    
+                    <div style="margin-top:10px;">
+                        <label for="detailSize">ไซส์:</label>
+                        <select id="detailSize">
+                            </select>
+                    </div>
+                    <div style="margin-top:10px;">
+                        <label for="detailQty">จำนวน:</label>
+                        <input type="number" id="detailQty" value="1" min="1" style="width:50px; padding: 5px; border: 1px solid #ccc; border-radius: 4px;">
+                    </div>
+                    <button id="buyBtn" style="margin-top:15px;cursor:pointer; padding: 10px 20px; background: #2ecc71; color: white; border: none; border-radius: 5px;">เพิ่มลงตะกร้า</button>
+                </div>
+            </div>
+        </div>
+        
+        <div id="cart" class="hidden container">
+            <button id="backFromCart" style="margin-bottom:10px;cursor:pointer; padding: 8px 15px; border: none; border-radius: 5px; background: #bdc3c7;">&larr; กลับหน้าหลัก</button>
+            <h3>ตะกร้าสินค้า</h3>
+            <table id="cartTable" class="table">
+                <thead><tr><th>ชื่อ</th><th>ไซส์</th><th>จำนวน</th><th>ราคา/ชิ้น</th><th>รวม</th><th>ลบ</th></tr></thead>
+                <tbody>
+                </tbody>
+            </table>
+            <h3 id="grandTotal" style="text-align:right; margin-top:10px;">รวม: 0 บาท</h3>
+            <div style="margin-top:20px; text-align:right;">
+                <button id="clearCartBtn" style="background:#f39c12;cursor:pointer; padding: 10px 20px; color: white; border: none; border-radius: 5px;">ล้างตะกร้า</button>
+                <button id="printBtn" style="background:#2ecc71;cursor:pointer; padding: 10px 20px; color: white; border: none; border-radius: 5px;">พิมพ์ใบเสร็จ</button>
+            </div>
+        </div>
+        
+        <div id="toast" class="hidden toast"></div>
+    </div>
+    
+</body>
+</html>
+/* CSS V.2 (ปรับปรุง) */
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@400;700&display=swap');
+
+:root{
+    --primary:#0f172a; /* กรมท่า/เข้ม */
+    --accent:#0ea5a4; /* ฟ้าเขียว */
+    --muted:#6b7280;
+}
+*{box-sizing:border-box}
+body{font-family: "Prompt", sans-serif;margin:0;background:#f8fafc;color:var(--primary);}
+/* --- ส่วน BODY พร้อมพื้นหลังที่แสดงเต็มสี (เห็นดอกไม้ชัด) --- */
+body{
+    font-family: "Prompt", sans-serif;
+    margin:0;
+    color:var(--primary);
+    
+    /* ** พื้นหลังวิทยาลัย (ภาพเข้มขึ้นและไม่จาง) ** */
+    background-image: url('https://i.postimg.cc/3xFCGJmv/aa.webp'); 
+    background-size: cover; 
+    background-repeat: no-repeat;
+    background-position: center center;
+    background-attachment: fixed;
+    /* การลบ background-color และ background-blend-mode ทำให้ภาพไม่จาง และเห็นดอกไม้ชัดเจนขึ้น */
+    background-color: #f8fafc; /* ตั้งค่าสีสำรองเผื่อกรณีโหลดรูปไม่ได้ */
+}
+/* ------------------------------------------------------------------- */
+/* --- การปรับปรุง: เพิ่ม Overlay ให้กับ Body Background (เริ่ม) --- */
+
+/* 1. ทำให้ div #app เป็นตัวอ้างอิงสำหรับ Overlay และอยู่เหนือพื้นหลัง */
+#app {
+    position: relative; 
+    z-index: 2; 
+    background-color: transparent; 
+}
+
+/* 2. เพิ่ม Pseudo-element (Overlay) เพื่อทำให้ภาพพื้นหลังดูเข้ม/จางลงเล็กน้อย 
+      (ตัวอย่างนี้ใช้ Overlay สีขาวโปร่งแสง 60%) */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* ปรับค่า 0.6 (60%) หากต้องการให้ภาพพื้นหลังสว่าง/มืดลงกว่านี้ */
+    background-color: rgba(255, 255, 255, 0.6); 
+    z-index: 1; /* อยู่ใต้เนื้อหาหลัก (#app) */
+}
+
+/* 3. ทำให้ Card และ Container หลักอยู่เหนือ Overlay */
+header, .center-card, .container {
+    position: relative;
+    z-index: 3;
+}
+/* --- การปรับปรุง: เพิ่ม Overlay ให้กับ Body Background (จบ) --- */
+
+.container{width:95%;max-width:980px;margin:18px auto;}
+.center-card{
+    width:92%;max-width:420px;margin:60px auto;padding:20px;background:#fff;border-radius:12px;
+    box-shadow:0 6px 24px rgba(2,6,23,0.08);text-align:center;
+}
+.center-card input{padding:10px;margin:8px 0;width:100%;border-radius:8px;border:1px solid #ddd}
+.center-card button{padding:10px;border-radius:8px;border:0;background:var(--primary);color:#fff;cursor:pointer}
+.center-card .muted{color:var(--muted);font-size:13px;margin-top:8px}
+
+/* common */
+.hidden{display:none}
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+/* ปรับขนาดช่องตารางให้ใหญ่ขึ้น */
+.table th,.table td{border:1px solid #e6eef2;padding:12px;text-align:center;background:#fff} 
+
+/* ปรับขนาดรูปภาพในตารางผลการค้นหาให้ใหญ่ขึ้น */
+.table img{
+    width: 80px; 
+    height: 80px; 
+    object-fit: cover;
+    border-radius:6px 
+}
+
+/* product detail */
+/* ปรับขนาดรูปภาพในหน้า Detail ให้ใหญ่ขึ้น */
+#detailImg{
+    width: 250px !important; 
+    height: 250px !important; 
+    object-fit:cover;
+    border-radius:10px;
+}
+.detail-box{background:#fff;padding:16px;border-radius:10px;margin-top:12px;box-shadow:0 4px 18px rgba(2,6,23,0.06);text-align:center}
+.detail-box label{display:block;margin:8px 0}
+.detail-box input, .detail-box select{padding:8px;border-radius:6px;border:1px solid #ddd}
+
+/* buttons */
+button{padding:10px 14px;border-radius:8px;border:0;background:var(--primary);color:#fff;cursor:pointer; font-size: 16px;}
+#buyBtn{background:#0ea5a4}
+#reserveBtn{background:#f59e0b}
+
+/* small */
+.muted{color:var(--muted);font-size:14px}
+
+/* toast */
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#111;color:#fff;padding:10px 16px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,0.2)}
+
+/* --- การปรับปรุง: ช่องค้นหาและปุ่มให้ใหญ่ขึ้น --- */
+#searchInput {
+    font-size: 18px; /* ขยายตัวอักษรค้นหา */
+    padding: 12px; /* ขยายขนาดช่อง */
+    height: 48px;
+}
+#searchBtn, #openCartBtn {
+    font-size: 18px; /* ขยายขนาดปุ่ม */
+    padding: 12px 18px;
+    height: 48px;
+}
+/* --- สิ้นสุดการปรับปรุงใหม่ --- */
+
+.link { cursor: pointer; color: var(--primary); font-weight: bold; }
+.link:hover { text-decoration: underline; }
+/* common */
+.hidden{display:none}
+.table{width:100%;border-collapse:collapse;margin-top:10px}
+
+/* ปรับขนาดช่องตารางให้ใหญ่ขึ้น และปรับการจัดเรียง */
+.table th,.table td{
+    border:1px solid #e6eef2;
+    padding:12px;
+    text-align: left; /* เปลี่ยนค่าเริ่มต้นให้ชิดซ้าย */
+    vertical-align: middle; /* **เพิ่ม: จัดกึ่งกลางแนวตั้ง** */
+    background:#fff
+}
+
+/* คลาสสำหรับจัดกึ่งกลาง: ใช้กับ รูป และ การจัดการ */
+.table .align-center {
+    text-align: center;
+}
+
+/* ปรับขนาดรูปภาพในตารางผลการค้นหาให้ใหญ่ขึ้น */
+.table img{
+    width: 80px; 
+    height: 80px; 
+    object-fit: cover;
+    border-radius:6px 
+}
+// *** PRODUCTS ข้อมูลสินค้า (ต้องมีในช่อง JS) ***
+const PRODUCTS = [
+  {name:"เสื้อช็อปฝึกงานสีกรม", category:"เสื้อช็อป", price:680, img:"https://i.postimg.cc/fb8zNgc2/se-xf-kngan.webp", img2:"https://i.postimg.cc/L8wBW9K1/tara.webp", stock:true, sizes:['S','M','L','XL','XXL']}, // เพิ่ม img2
+  {name:"เสื้อช็อปฝึกงานสีเทา", category:"เสื้อช็อป", price:680, img:"https://i.postimg.cc/NLvYDhtv/se-xs-krm.webp", img2:"https://i.postimg.cc/L8wBW9K1/tara.webp",  stock:true, sizes:['S','M','L','XL','XXL']}, // เพิ่ม img2
+  {name:"เสื้อช็อปทำงานสีฟ้า", category:"เสื้อช็อป", price:400, img:"https://i.postimg.cc/1zSvs0Lz/ch-xpf-a.jpg",img2:"https://i.postimg.cc/L8wBW9K1/tara.webp",  stock:true, sizes:['M','L','XL']},
+  {name:"กางเกงสีกรม", category:"เสื้อนักเรียน", price:380, img:"https://i.postimg.cc/HxcJQgXN/krm-mmmm.webp", img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp", stock:true, sizes:['M','L','XL']},
+  {name:"กางเกงสีดำ", category:"เสื้อนักเรียน", price:380, img:"https://i.postimg.cc/8PnjXx5B/daaaaaaaaaaaaaaa.webp",  img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp",  stock:true, sizes:['M','L','XL']},
+  {name:"เสื้อนักศึกษาชายแขนสั้น", category:"เสื้อนักเรียน", price:280, img:"https://i.postimg.cc/L5W2vKTJ/khaens-n.webp", img2:"https://i.postimg.cc/L8wBW9K1/tara.webp", stock:true, sizes:['S','M','L','XL']},
+  {name:"เสื้อนักศึกษาชายแขนยาว", category:"เสื้อนักเรียน", price:300, img:"https://i.postimg.cc/j5L8PL8n/khaen-yaw-wwwwwwwwwwwwwwwww.webp", img2:"https://i.postimg.cc/L8wBW9K1/tara.webp", stock:true, sizes:['S','M','L','XL']},
+  {name:"เสื้อนักศึกษาหญิง", category:"เสื้อนักเรียน", price:240, img:"https://i.postimg.cc/cC7Lm4H5/nsy-se-xche-t-khaen-s-nph-athw-ls-khawoff-white-hn-a.webp", stock:true,img2:"https://i.postimg.cc/L8wBW9K1/tara.webp", sizes:['S','M','L']},
+  {name:"กระโปรงจีบ", category:"กระโปรง", price:360, img:"https://i.postimg.cc/Dy3Gd9SG/kra-pong-pwch.webp",
+   img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp",  stock:false, sizes:['S','M','L']}, // หมด
+  {name:"กระโปรงพลีท", category:"กระโปรง", price:350, img:"https://i.postimg.cc/0NjKyx4v/phl-th.webp", img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp", stock:true, sizes:['S','M','L']},
+  {name:"เสื้อพละวิทยาลัย", category:"เสื้อนักเรียน", price:230, img:"https://i.postimg.cc/brjvvSBm/se-xphla.webp",img2:"https://i.postimg.cc/dDP3PxBz/rxb-xew-kangkeng-kraporng.webp",  stock:true, sizes:['S','M','L','XL']},
+  {name:"กางเกงพละ", category:"เสื้อนักเรียน", price:290, img:"https://i.postimg.cc/qR8pw338/ke-ng-wxm.webp",
+img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp",  stock:true, sizes:['S','M','L','XL']},
+  {name:"หัวเข็มขัด", category:"เครื่องแต่งกาย", price:60, img:"https://i.postimg.cc/7YSTkwfY/h-wkhe-mkh-d.webp", stock:true, sizes:['Free']},
+  {name:"สายเข็มขัดหนัง", category:"เครื่องแต่งกาย", price:120, img:"https://i.postimg.cc/9FM5j2yN/say-khe-mkh-d.jpg", stock:true, sizes:['Free']},
+  {name:"เนกไท", category:"เครื่องแต่งกาย", price:100, img:"https://i.postimg.cc/x1p0sQFq/nek-thi.webp", stock:true, sizes:['Free']},
+  {name:"กระดุม", category:"เครื่องแต่งกาย", price:60, img:"https://i.postimg.cc/3J5GydGX/krad-m.webp", stock:true, sizes:['Free']},
+  {name:"ตุ้งติ้ง", category:"เครื่องแต่งกาย", price:60, img:"https://i.postimg.cc/CLq4t3G5/khe-mt-dxk-kk-kk-kk-pws.webp", stock:true, sizes:['Free']},
+  {name:"เข็มติดอก(ปวช.-ปวส.)", category:"เครื่องแต่งกาย", price:40, img:"https://i.postimg.cc/cLDM8dZR/t-dxk-pwch.webp", stock:true, sizes:['ปวช.','ปวส.']},
+  {name:"รองเท้าคัชชูหญิง", category:"รองเท้า", price:400, img:"https://i.postimg.cc/bNPG215S/kh-chch-hy-ng.webp", stock:true, sizes:['36','37','38','39','40']},
+  {name:"รองเท้าคัชชูชาย", category:"รองเท้า", price:540, img:"https://i.postimg.cc/j20DcfSj/kh-chch-ch-ay.webp", stock:true, sizes:['40','41','42','43','44']},
+  {name:"รองเท้าเซฟตี้", category:"รองเท้า", price:550, img:"https://i.postimg.cc/W1rYhwLW/rxng-the-a-sef-t.webp", stock:true, sizes:['40','41','42','43','44']},
+  {name:"รองเท้าผ้าใบ เนินยาง", category:"รองเท้า", price:390, img:"https://i.postimg.cc/9QZw4JmJ/pic-ny3-570x570-11zon-(1).webp", stock:true, sizes:['36','37','38','39','40','41','42','43']},
+  {name:"ชุดลูกเสือชาย(เสื้อ-กางเกง)", category:"ลูกเสือ", price:790, img:"https://i.postimg.cc/WtLMtt59/se-xkeng.webp", stock:true, sizes:['S','M','L','XL']},
+  {name:"ชุดลูกเสือหญิง(เสื้อ-กระโปรง)", category:"ลูกเสือ", price:790, img:"https://i.postimg.cc/MTx4BWCH/se-x-porng.webp", stock:true, sizes:['S','M','L']},
+  {name:"เสื้อลูกเสือ(ชาย-หญิง)", category:"ลูกเสือ", price:395, img:"https://i.postimg.cc/YCmxq6Lz/se-xl-kse-xn-xm.webp", img2:"https://i.postimg.cc/L8wBW9K1/tara.webp",stock:true, sizes:['S','M','L','XL']},
+  {name:"กระโปรงลูกเสือ", category:"ลูกเสือ", price:395, img:"https://i.postimg.cc/vTSTqmgM/kaaa.webp", img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp", stock:true, sizes:['S','M','L']},
+  {name:"กางเกงลูกเสือชาย", category:"ลูกเสือ", price:395, img:"https://i.postimg.cc/fRDZWL1b/ke-lngl-kse-x.webp", img2:"https://i.postimg.cc/vB02KRQg/rxb-xew-kangkeng-kraporng.webp", stock:true, sizes:['M','L','XL']},
+  {name:"อุปกรณ์ลูกเสือชาย(ครบชุด)", category:"ลูกเสือ", price:390, img:"https://i.postimg.cc/rF1GtVFP/x-pk-r-chay-khrb.webp", stock:true, sizes:['Free']},
+  {name:"อุปกรณ์ลูกเสือหญิง(ครบชุด)", category:"ลูกเสือ", price:340, img:"https://i.postimg.cc/VsbWmByk/x-pkry-ngkhrb.webp", stock:true, sizes:['Free']},
+  {name:"หมวกลูกเสือ", category:"ลูกเสือ", price:60, img:"https://i.postimg.cc/Y2gYJrgM/download-11zon.webp", stock:true, sizes:['Free']},
+  {name:"เข็มติดหมวก", category:"ลูกเสือ", price:15, img:"https://i.postimg.cc/pLWTGqW1/khe-mt-d-hmwk.webp", stock:true, sizes:['Free']},
+  {name:"ผ้าพันคอ", category:"ลูกเสือ", price:45, img:"https://i.postimg.cc/J7ghHs6k/ph-aph-kkhx.jpg", stock:true, sizes:['Free']},
+  {name:"วอกเกิ้ล", category:"ลูกเสือ", price:15, img:"https://i.postimg.cc/kXDYQd8L/wxk-ke-l.webp", stock:true, sizes:['Free']},
+  {name:"เข็มขัดลูกเสือ", category:"ลูกเสือ", price:100, img:"https://i.postimg.cc/rwMJhXRn/khe-mkh-dl-kse-x.webp", stock:true, sizes:['Free']},
+  {name:"พู่สีแดง", category:"ลูกเสือ", price:30, img:"https://i.postimg.cc/y8NBfBbB/ph.jpg", stock:true, sizes:['Free']},
+  {name:"กระบานบ่า", category:"ลูกเสือ", price:40, img:"https://i.postimg.cc/zfdqcrtX/b-a.webp", stock:true, sizes:['Free']},
+  {name:"ถุงเท้าลูกเสือชาย", category:"ลูกเสือ", price:60, img:"https://i.postimg.cc/zGb9Z2wm/th-ngth-ngthe-achay.webp", stock:true, sizes:['Free']},
+  {name:"ถุงเท้าลุกเสือหญิง", category:"ลูกเสือ", price:35, img:"https://i.postimg.cc/MpK4rjhF/th-ngng-ngng-ngng-ngng-ngngng.webp", stock:true, sizes:['Free']},
+  {name:"ป้ายชื่อวิทยาลัย", category:"เครื่องแต่งกาย", price:20, img:"https://i.postimg.cc/VkM0z1vn/p-ayw-thyal-y.webp", stock:true, sizes:['Free']},
+  {name:"ป้ายไม้", category:"เครื่องแต่งกาย", price:30, img:"https://i.postimg.cc/fb1j951Q/p-aymi-l-kse-x.webp", stock:true, sizes:['Free']}
+];
+
+// state
+let state = {
+  mode: null, // "student" or "guest"
+  studentId: null,
+  cart: JSON.parse(localStorage.getItem('cart_v1')||'[]'),
+};
+
+// helper
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+// DOM elements
+const loginDiv = $('#login');
+const homeDiv = $('#home');
+const detailDiv = $('#detail');
+const cartDiv = $('#cart');
+const resultsWrap = $('#resultsWrap');
+const resultsTableBody = $('#resultsTable tbody');
+const cartCountSpan = $('#cartCount');
+const toastDiv = $('#toast');
+const logoutBtn = $('#logoutBtn');
+
+// login
+$('#loginBtn').addEventListener('click', () => {
+  const val = $('#loginInput').value.trim();
+  if(!/^\d+$/.test(val)){ showToast('รหัสต้องเป็นตัวเลขเท่านั้น'); return; }
+  state.mode = 'student';
+  state.studentId = val;
+  saveState();
+  enterHome();
+});
+
+$('#guestBtn').addEventListener('click', () => {
+  state.mode = 'guest';
+  state.studentId = null;
+  saveState();
+  enterHome();
+});
+
+// Event Listener สำหรับปุ่ม Logout
+if(logoutBtn){
+    logoutBtn.addEventListener('click', enterLogin);
+}
+
+// search
+$('#searchBtn').addEventListener('click', doSearch);
+$('#searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter') doSearch(); });
+
+// categories clickable
+$$('#catTable tbody tr').forEach(tr=>{
+  tr.addEventListener('click', ()=> {
+    const cat = tr.dataset.cat;
+    $('#searchInput').value = cat;
+    doSearch();
+  });
+});
+
+function enterLogin(){
+    state.mode = null;
+    state.studentId = null;
+    saveState(); 
+    
+    homeDiv.classList.add('hidden');
+    detailDiv.classList.add('hidden');
+    cartDiv.classList.add('hidden');
+    loginDiv.classList.remove('hidden');
+    
+    $('#loginInput').value = ''; 
+    showToast('ออกจากระบบแล้ว');
+}
+
+function enterHome(){
+  loginDiv.classList.add('hidden');
+  detailDiv.classList.add('hidden');
+  cartDiv.classList.add('hidden');
+  homeDiv.classList.remove('hidden');
+  resultsWrap.classList.add('hidden');
+  updateCartCount();
+  showToast(state.mode==='student' ? 'เข้าสู่ระบบด้วยรหัสนักศึกษาแล้ว' : 'เข้าสู่ระบบ: โหมดดูอย่างเดียว');
+}
+
+function doSearch(){
+  const kw = $('#searchInput').value.trim().toLowerCase();
+  if(!kw){ showToast('กรุณาพิมพ์คำค้นหา'); return; }
+  const results = PRODUCTS.filter(p=> p.name.toLowerCase().includes(kw) || p.category.toLowerCase().includes(kw));
+  renderResults(results);
+}
+
+// renderResults (ตาราง)
+function renderResults(list){
+    resultsWrap.classList.remove('hidden');
+    resultsTableBody.innerHTML = '';
+    if(list.length===0){ resultsTableBody.innerHTML = '<tr><td colspan="5">ไม่พบสินค้า</td></tr>'; return; }
+
+    list.forEach((p) => {
+        const tr = document.createElement('tr');
+        const statusText = p.stock ? 'พร้อมขาย' : 'สินค้าหมด'; 
+        
+        tr.innerHTML = `
+            <td class="link-img align-center" data-name="${p.name}"><img src="${p.img}" alt="${p.name}"></td>
+            <td class="link" data-name="${p.name}">${p.name}</td>
+            <td>${p.price} บาท</td>
+            <td>${statusText}</td>
+            <td class="align-center">
+                <button class="order-btn" data-name="${p.name}">สั่งซื้อ</button>
+            </td>
+        `;
+        resultsTableBody.appendChild(tr);
+    });
+
+  // click row/image to open details (use name to find full product)
+  $$('#resultsTable tbody td.link, #resultsTable tbody td.link-img').forEach(td=>{
+    td.addEventListener('click', (e)=>{
+      const name = e.currentTarget.dataset.name;
+      const prod = PRODUCTS.find(p=>p.name===name);
+      if(prod) openDetail(prod);
+    });
+  });
+
+  // order buttons
+  $$('.order-btn').forEach(b=>{
+    b.addEventListener('click', (e)=>{
+      e.stopPropagation(); // หยุดการคลิก row
+      const name = e.currentTarget.dataset.name;
+      const p = PRODUCTS.find(x=>x.name===name);
+      if(!p) return;
+      if(state.mode!=='student'){ showToast('เฉพาะนักศึกษาที่ล็อกอินด้วยรหัสเท่านั้นที่สั่งซื้อได้'); return;}
+      if(!p.stock){ showToast('สินค้าตัวนี้หมด ไม่สามารถสั่งซื้อได้'); return;} 
+      openDetail(p, {autoOpenOrder:true});
+    });
+  });
+}
+
+// openDetail (ปรับปรุงการตั้งค่าไซส์และเพิ่มรูป 2)
+function openDetail(product){
+  homeDiv.classList.add('hidden');
+  detailDiv.classList.remove('hidden');
+
+  // รูปภาพหลัก
+  $('#detailImg').src = product.img;
+  
+  // รูปภาพที่สอง (ใหม่)
+  const detailImg2 = $('#detailImg2');
+  if (product.img2 && detailImg2) {
+    detailImg2.src = product.img2;
+    detailImg2.classList.remove('hidden');
+  } else if (detailImg2) {
+    detailImg2.classList.add('hidden');
+  }
+
+  $('#detailName').textContent = product.name;
+  $('#detailPrice').textContent = 'ราคา: ' + product.price + ' บาท';
+  $('#detailStatus').textContent = product.stock ? 'สถานะ: พร้อมขาย' : 'สถานะ: สินค้าหมด'; 
+  $('#detailQty').value = 1;
+
+  // ตั้งค่าตัวเลือกไซส์
+  const sizeSelect = $('#detailSize');
+  sizeSelect.innerHTML = product.sizes.map(s => `<option value="${s}">${s}</option>`).join('');
+
+  // attach buy action
+  $('#buyBtn').onclick = ()=>{
+    if(state.mode!=='student'){ showToast('เฉพาะนักศึกษาที่ล็อกอินด้วยรหัสเท่านั้นที่สั่งซื้อได้'); return; }
+    if(!product.stock){ showToast('สินค้าหมด ไม่สามารถสั่งซื้อได้'); return; }
+    const size = sizeSelect.value;
+    const qty = parseInt($('#detailQty').value) || 1;
+    addToCart(product, size, qty);
+    showToast('เพิ่มลงตะกร้าเรียบร้อย');
+  };
+
+  // back
+  $('#backToHome').onclick = ()=>{ detailDiv.classList.add('hidden'); homeDiv.classList.remove('hidden'); };
+}
+
+// addToCart
+function addToCart(product, size, qty){
+  state.cart.push({name:product.name, price:product.price, size, qty, img: product.img}); 
+  saveState();
+  updateCartCount();
+}
+
+// updateCartCount
+function updateCartCount(){
+  cartCountSpan.textContent = state.cart.length;
+}
+
+// openCart
+$('#openCartBtn').addEventListener('click', ()=> {
+  homeDiv.classList.add('hidden');
+  cartDiv.classList.remove('hidden');
+  renderCart();
+});
+$('#backFromCart').addEventListener('click', ()=> {
+  cartDiv.classList.add('hidden');
+  homeDiv.classList.remove('hidden');
+});
+
+// renderCart
+function renderCart(){
+  const tbody = $('#cartTable tbody');
+  tbody.innerHTML = '';
+  let total = 0;
+  
+  // ตรวจสอบและเพิ่มช่อง 'ลบ' ถ้ายังไม่มี
+  const headRow = document.querySelector('#cartTable thead tr');
+  if (headRow.cells.length < 6) { 
+      // โค้ด HTML ด้านบนมี 'ลบ' แล้ว แต่ถ้าเปลี่ยนหน้าแล้วถูกลบไปจะเพิ่มกลับมา
+      headRow.innerHTML = '<th>ชื่อ</th><th>ไซส์</th><th>จำนวน</th><th>ราคา/ชิ้น</th><th>รวม</th><th>ลบ</th>';
+  }
+
+  if(state.cart.length===0){ 
+      tbody.innerHTML = '<tr><td colspan="6">ยังไม่มีสินค้าในตะกร้า</td></tr>'; 
+      $('#grandTotal').textContent = 'รวม: 0 บาท'; 
+      return; 
+  }
+
+  state.cart.forEach((c, idx)=>{
+    const row = document.createElement('tr');
+    const subtotal = c.price * c.qty;
+    total += subtotal;
+    row.innerHTML = `<td>${c.name}</td><td>${c.size}</td><td>${c.qty}</td><td>${c.price} บาท</td><td>${subtotal} บาท</td><td><button data-index="${idx}" class="remove-cart-item" style="background:#c0392b;">ลบ</button></td>`;
+    tbody.appendChild(row);
+  });
+  $('#grandTotal').textContent = 'รวม: ' + total + ' บาท';
+  
+  // เพิ่ม Event Listener สำหรับปุ่มลบในตะกร้า
+  $$('.remove-cart-item').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+          const index = parseInt(e.target.dataset.index);
+          state.cart.splice(index, 1);
+          saveState();
+          renderCart();
+          updateCartCount();
+          showToast('ลบสินค้าเรียบร้อย');
+      });
+  });
+}
+
+// *** ฟังก์ชันพิมพ์ใบเสร็จ (ปรับปรุงการแสดงผล) ***
+$('#printBtn').addEventListener('click', ()=> {
+    // ตรวจสอบว่ามีรายการสั่งซื้อหรือไม่
+    if(state.cart.length === 0){ 
+        showToast('ไม่มีรายการสั่งซื้อที่จะพิมพ์'); 
+        return; 
+    }
+
+    // คำนวณยอดรวม
+    let total = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+    // จัดรูปแบบวันที่และเวลา
+    const printDate = new Date().toLocaleDateString('th-TH', { 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric', 
+        hour: '2-digit', 
+        minute: '2-digit' 
+    });
+
+    // ----------------------------------------------------
+    // 1. สร้าง HTML สำหรับรายการสั่งซื้อ (ตาราง)
+    // ----------------------------------------------------
+    let itemsTable = '';
+    if(state.cart.length > 0){
+        // ส่วนหัวตาราง
+        itemsTable += `
+            <table class="item-table">
+                <thead>
+                    <tr>
+                        <th>รายการ</th>
+                        <th>ไซส์</th>
+                        <th class="text-right">จำนวน</th>
+                        <th class="text-right">ราคา/ชิ้น</th>
+                        <th class="text-right">รวม (บาท)</th>
+                    </tr>
+                </thead>
+                <tbody>
+        `;
+        
+        // รายการสินค้า
+        state.cart.forEach(c => {
+            const sub = (c.price * c.qty).toFixed(2); // คำนวณและปัดเศษ
+            itemsTable += `
+                <tr>
+                    <td>${c.name}</td>
+                    <td>${c.size || '-'}</td>
+                    <td class="text-right">${c.qty}</td>
+                    <td class="text-right">${c.price.toFixed(2)}</td>
+                    <td class="text-right">${sub}</td>
+                </tr>
+            `;
+        });
+        
+        // สรุปยอดรวมในตาราง
+        itemsTable += `
+                </tbody>
+                <tfoot>
+                    <tr class="total-row">
+                        <td colspan="4" class="text-right bold">รวมสุทธิ</td>
+                        <td class="text-right bold">${total.toFixed(2)} บาท</td>
+                    </tr>
+                </tfoot>
+            </table>
+        `;
+    }
+
+    // ----------------------------------------------------
+    // 2. สร้างโครงสร้าง HTML หลัก
+    // ----------------------------------------------------
+    let billHtml = `
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>ใบเสร็จการสั่งซื้อ</title>
+        <style>
+            body { 
+                font-family: 'Tahoma', 'Arial', sans-serif; 
+                padding: 30px; 
+                font-size: 13px;
+                color: #333;
+            }
+            p { margin: 4px 0; }
+
+            .header-print {
+                display: flex;
+                align-items: center;
+                margin-bottom: 20px;
+                border-bottom: 1px solid #ddd;
+                padding-bottom: 10px;
+            }
+            .header-print img {
+                width: 45px;
+                height: 45px;
+                object-fit: contain;
+                margin-right: 15px;
+            }
+            .header-print div {
+                font-size: 18px;
+                font-weight: bold;
+                color: #212121;
+                white-space: nowrap;
+            }
+
+            .doc-title {
+                font-size: 24px;
+                font-weight: bold;
+                text-align: center;
+                margin-top: 10px;
+                margin-bottom: 20px;
+                padding-bottom: 5px;
+            }
+            
+            .receipt-info {
+                margin-bottom: 15px;
+            }
+            .receipt-info p {
+                font-size: 14px;
+            }
+
+            /* ตารางรายการ */
+            .item-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            .item-table th, .item-table td {
+                border: 1px solid #ccc;
+                padding: 8px;
+                text-align: left;
+            }
+            .item-table th {
+                background-color: #f0f0f0;
+                font-weight: bold;
+            }
+            .item-table td {
+                font-size: 13px;
+            }
+            .text-right {
+                text-align: right !important;
+            }
+            .bold {
+                font-weight: bold;
+            }
+            .total-row td {
+                border-top: 2px solid #000 !important;
+                background-color: #e5e5e5;
+            }
+        </style>
+    </head>
+    <body>
+        
+        <div class="header-print">
+      <img src="https://i.postimg.cc/CLJgn5D6/traw-thl-y.webp" alt="ตราวิทยาลัยเทคนิคระยอง">
+            <div>วิทยาลัยเทคนิคระยอง</div>
+        </div>
+
+        <div class="doc-title">ใบเสร็จการสั่งซื้อ</div>
+        
+        <div class="receipt-info">
+            <p>รหัสนักศึกษา: <strong>${state.studentId ? state.studentId : '_______________________'}</strong></p>
+            <p>วันที่พิมพ์: <strong>${printDate} น.</strong></p>
+        </div>
+        
+        ${itemsTable}
+
+        <p style="margin-top: 30px; font-size: 14px; font-weight: bold;">รวมยอดชำระ: ${total.toFixed(2)} บาท</p>
+        <p style="font-size: 12px;">ติดต่อห้องเสื้อ: 063-187-6091</p>
+        <p style="margin-top: 20px;">___________________________</p>
+        <p>ผู้รับเงิน/เจ้าหน้าที่</p>
+    </body>
+    </html>
+    `;
+
+    // เปิดหน้าต่างใหม่ พิมพ์ และปิด
+    const w = window.open('', '_blank');
+    w.document.write(billHtml);
+    w.document.close();
+    w.print();
+});
+// clear cart
+$('#clearCartBtn').addEventListener('click', ()=> {
+  if(!confirm('ล้างตะกร้าจริงหรือไม่?')) return;
+  state.cart = [];
+  saveState();
+  renderCart();
+  updateCartCount();
+  showToast('ล้างตะกร้าเรียบร้อย');
+});
+
+// save state
+function saveState(){
+  localStorage.setItem('cart_v1', JSON.stringify(state.cart));
+  localStorage.setItem('app_mode_v1', JSON.stringify({mode:state.mode, studentId:state.studentId}));
+}
+
+// load on init
+(function init(){
+  const m = JSON.parse(localStorage.getItem('app_mode_v1')||'null');
+  if(m && m.mode){ state.mode = m.mode; state.studentId = m.studentId; enterHome(); }
+  updateCartCount();
+})();
+
+// utility: simple toast
+let toastTimer = null;
+function showToast(msg){
+  toastDiv.textContent = msg;
+  toastDiv.classList.remove('hidden');
+  if(toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toastDiv.classList.add('hidden'), 2800);
+}
